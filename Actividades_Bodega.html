@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividades Bodega de Núcleos - Integrado con ArcGIS</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --accent: #e74c3c;
+            --light: #f9f9f9;
+            --dark: #34495e;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+        
+        h1 {
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .instructions {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .instructions h2 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+        
+        .form-section.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        input:invalid {
+            border-color: var(--accent);
+        }
+        
+        .error-message {
+            color: var(--accent);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .group-container {
+            border: 2px solid var(--secondary);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: white;
+            position: relative;
+        }
+        
+        .group-header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 10px;
+            margin: -15px -15px 15px -15px;
+            border-radius: 6px 6px 0 0;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .activity-container {
+            border: 1px dashed #ccc;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+        }
+        
+        .activity-header {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .time-inputs {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .time-inputs > div {
+            flex: 1;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .selected-count {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .remove-btn {
+            background-color: var(--accent);
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        
+        .add-activity-btn {
+            background-color: var(--secondary);
+            margin: 10px 0;
+        }
+        
+        .performance-slider {
+            margin: 20px 0;
+            padding: 15px;
+            background: #fff8e1;
+            border-radius: 8px;
+            border: 1px solid #ffd54f;
+        }
+        
+        .performance-slider h4 {
+            margin-bottom: 15px;
+            color: var(--dark);
+            text-align: center;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
+        }
+        
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .slider-value {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+            color: var(--primary);
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            background: #ddd;
+            border-radius: 5px;
+            outline: none;
+            flex-grow: 1;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .nav-btn.prev {
+            background-color: #7f8c8d;
+        }
+        
+        .nav-btn.next {
+            background-color: var(--secondary);
+        }
+        
+        .selected-persons {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f0f7ff;
+            border-radius: 5px;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .selected-persons h4 {
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .selected-person {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            margin: 5px;
+            font-size: 14px;
+        }
+        
+        .no-selection {
+            font-style: italic;
+            color: #777;
+        }
+        
+        .max-time-reached {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 5px;
+            border-left: 3px solid var(--accent);
+            color: var(--accent);
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .status-message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .status-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-loading {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .checkbox-container input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Actividades Bodega de Núcleos</h1>
+        
+        <div class="instructions">
+            <h2>Instrucciones</h2>
+            <p>Complete el cuestionario siguiendo el flujo secuencial de preguntas:</p>
+            <ul>
+                <li>Responda cada sección antes de continuar</li>
+                <li>Las preguntas se activarán secuencialmente</li>
+                <li>Las horas de inicio se calculan automáticamente</li>
+                <li>Utilice el deslizador horizontal para evaluar el desempeño de cada grupo</li>
+                <li>Cuando la hora final sea 15:00, no se podrán agregar más actividades</li>
+                <li>Los datos se enviarán directamente a ArcGIS Online</li>
+            </ul>
+        </div>
+        
+        <div id="status-message" class="status-message hidden"></div>
+        
+        <!-- Sección 1: Información básica -->
+        <div class="form-section active" id="section-1">
+            <h2>Información Básica</h2>
+            
+            <div class="form-group">
+                <label for="fecha">Seleccione la fecha</label>
+                <input type="date" id="fecha" name="fecha" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="supervisor">Seleccione el supervisor</label>
+                <select id="supervisor" name="supervisor" required>
+                    <option value="">-- Seleccione --</option>
+                    <option value="hermans">Herman Antonio Saldarriaga Pulgarin</option>
+                    <option value="ferneyp">Ferney de Jesus Pardo Ospina</option>
+                    <option value="jhon">Jhon Dani Zapata Vasquez</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="num_grupos">Cantidad de grupos de trabajo</label>
+                <input type="number" id="num_grupos" name="num_grupos" min="1" value="1" required>
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn next" onclick="showSection(2)">Siguiente</button>
+            </div>
+        </div>
+        
+        <!-- Sección 2: Configuración de grupos -->
+        <div class="form-section" id="section-2">
+            <h2>Configuración de Grupos</h2>
+            <div id="grupos-container">
+                <!-- Los grupos se generarán aquí dinámicamente -->
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn prev" onclick="showSection(1)">Anterior</button>
+                <button class="nav-btn next" onclick="showSection(3)">Siguiente</button>
+            </div>
+        </div>
+        
+        <!-- Sección 3: Actividades -->
+        <div class="form-section" id="section-3">
+            <h2>Actividades Realizadas</h2>
+            <div id="actividades-container">
+                <!-- Las actividades se generarán aquí dinámicamente -->
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn prev" onclick="showSection(2)">Anterior</button>
+                <button class="nav-btn next" onclick="showSection(4)">Siguiente</button>
+            </div>
+        </div>
+        
+        <!-- Sección 4: Evaluación de desempeño -->
+        <div class="form-section" id="section-4">
+            <h2>Evaluación de Desempeño por Grupo</h2>
+            <div id="evaluaciones-container">
+                <!-- Las evaluaciones se generarán aquí dinámicamente -->
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn prev" onclick="showSection(3)">Anterior</button>
+                <button class="nav-btn next" onclick="submitForm()">Enviar Evaluación</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // URL de tu Feature Service en ArcGIS Online
+        const featureServiceUrl = "https://services3.arcgis.com/O9cvUxCKQhVZWZ0F/arcgis/rest/services/Actividades_Bodega_de_Núcleos_AMM/FeatureServer/0";
+        
+        // Variables globales
+        let personasSeleccionadas = new Set();
+        let grupos = [];
+        let personasPorGrupo = {};
+        let actividadesPorGrupo = {};
+        let evaluacionesPorGrupo = {};
+        let maxTimeReached = {};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Datos de personas disponibles
+            const personas = [
+                {id: 'anyela', name: 'Anyela Paola Castro Alvarez'},
+                {id: 'kevin', name: 'Kevin Camilo Rivera Chica'},
+                {id: 'carlos', name: 'Carlos Arturo Diaz Osa'},
+                {id: 'ferneyp', name: 'Ferney de Jesus Pardo Ospina'},
+                {id: 'hermans', name: 'Herman Antonio Saldarriaga Pulgarin'},
+                {id: 'jhon', name: 'Jhon Dani Zapata Vasquez'},
+                {id: 'wilmer', name: 'Wilmer Alexander Ayala Calvo'},
+                {id: 'juand', name: 'Juan David Villada Zapata'}
+            ];
+            
+            // Datos de actividades
+            const actividades = [
+                {id: 'ordenaseo', name: 'Orden y aseo'},
+                {id: 'rechaz', name: 'Movimiento de rechazos'},
+                {id: 'tacos', name: 'Construcción tacos'},
+                {id: 'cajas', name: 'Construcción cajas'},
+                {id: 'pulirc', name: 'Pulir cajas'},
+                {id: 'pintarc', name: 'Pintar cajas'},
+                {id: 'metro', name: 'Medición de metro a metro'},
+                {id: 'geotecnia', name: 'Medición geotecnia'},
+                {id: 'recepcion', name: 'Recepción cajas'},
+                {id: 'despacho', name: 'Despacho elementos'},
+                {id: 'densidad', name: 'Medición densidades'},
+                {id: 'reemplazo', name: 'Reemplazo de cajas'},
+                {id: 'corte', name: 'Corte de muestras'},
+                {id: 'corte_nucleos', name: 'Corte de núcleos'}
+            ];
+            
+            // Actividades que requieren campo "cantidad"
+            const actividadesCantidad = ['tacos', 'cajas', 'pulirc', 'pintarc', 'densidad', 'reemplazo'];
+            
+            // Actividades que requieren campo "metros"
+            const actividadesMetros = ['metro', 'geotecnia', 'corte', 'corte_nucleos'];
+            
+            // Elementos DOM
+            const gruposContainer = document.getElementById('grupos-container');
+            const actividadesContainer = document.getElementById('actividades-container');
+            const evaluacionesContainer = document.getElementById('evaluaciones-container');
+            const statusMessage = document.getElementById('status-message');
+            
+            // Configurar fecha actual por defecto
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            document.getElementById('fecha').value = `${yyyy}-${mm}-${dd}`;
+            
+            // Cuando se cambia el número de grupos, generar la sección de grupos
+            document.getElementById('num_grupos').addEventListener('change', function() {
+                const numGrupos = parseInt(this.value);
+                
+                if (numGrupos < 1) {
+                    alert('Ingrese un número válido (1 o más).');
+                    return;
+                }
+                
+                generarGrupos(numGrupos);
+            });
+            
+            // Función para generar grupos
+            function generarGrupos(numGrupos) {
+                gruposContainer.innerHTML = '';
+                grupos = [];
+                personasSeleccionadas.clear();
+                personasPorGrupo = {};
+                
+                for (let i = 0; i < numGrupos; i++) {
+                    grupos.push(crearGrupo(i + 1));
+                }
+                
+                // También generamos las actividades y evaluaciones
+                generarActividades(numGrupos);
+                generarEvaluaciones(numGrupos);
+            }
+            
+            // Función para crear un grupo
+            function crearGrupo(numeroGrupo) {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'group-container';
+                groupDiv.innerHTML = `
+                    <div class="group-header">
+                        <span>Grupo ${numeroGrupo}</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Seleccione las personas del grupo</label>
+                        <div class="personas-container" id="personas-grupo-${numeroGrupo}"></div>
+                        <div class="selected-count" id="contador-grupo-${numeroGrupo}">0 seleccionadas</div>
+                        <div class="selected-persons" id="selected-persons-${numeroGrupo}">
+                            <h4>Personas seleccionadas:</h4>
+                            <div class="no-selection">No se han seleccionado personas aún</div>
+                        </div>
+                    </div>
+                `;
+                
+                gruposContainer.appendChild(groupDiv);
+                
+                // Inicializar el array para este grupo
+                personasPorGrupo[numeroGrupo] = [];
+                maxTimeReached[numeroGrupo] = false;
+                
+                // Renderizar opciones de personas para este grupo
+                const personasContainer = groupDiv.querySelector('.personas-container');
+                renderPersonasOptions(personasContainer, numeroGrupo);
+                
+                return groupDiv;
+            }
+            
+            // Renderizar opciones de personas para un grupo
+            function renderPersonasOptions(container, grupoNum) {
+                container.innerHTML = '';
+                
+                personas.forEach(persona => {
+                    const checkboxDiv = document.createElement('div');
+                    checkboxDiv.className = 'checkbox-container';
+                    
+                    // Verificar si la persona ya está seleccionada en otro grupo
+                    const estaSeleccionada = personasSeleccionadas.has(persona.id);
+                    
+                    checkboxDiv.innerHTML = `
+                        <input type="checkbox" id="persona-${persona.id}-grupo-${grupoNum}" 
+                               value="${persona.id}" class="persona-checkbox" data-grupo="${grupoNum}" 
+                               ${estaSeleccionada ? 'disabled' : ''}>
+                        <label for="persona-${persona.id}-grupo-${grupoNum}" 
+                               style="${estaSeleccionada ? 'opacity: 0.6;' : ''}">${persona.name}</label>
+                    `;
+                    container.appendChild(checkboxDiv);
+                    
+                    const checkbox = checkboxDiv.querySelector('input');
+                    checkbox.addEventListener('change', function() {
+                        manejarSeleccionPersona(this, grupoNum);
+                    });
+                });
+                
+                // Actualizar contador
+                actualizarContadorPersonas(grupoNum);
+            }
+            
+            // Manejar la selección/deselección de una persona
+            function manejarSeleccionPersona(checkbox, grupoNum) {
+                const personaId = checkbox.value;
+                
+                if (checkbox.checked) {
+                    personasSeleccionadas.add(personaId);
+                    // Añadir persona al grupo
+                    const persona = personas.find(p => p.id === personaId);
+                    if (persona && !personasPorGrupo[grupoNum].some(p => p.id === personaId)) {
+                        personasPorGrupo[grupoNum].push(persona);
+                    }
+                } else {
+                    personasSeleccionadas.delete(personaId);
+                    // Eliminar persona del grupo
+                    personasPorGrupo[grupoNum] = personasPorGrupo[grupoNum].filter(p => p.id !== personaId);
+                }
+                
+                // Actualizar visualización de personas seleccionadas
+                updateSelectedPersonsView(grupoNum);
+                
+                // Actualizar opciones en todos los grupos
+                actualizarOpcionesPersonas();
+                
+                // Actualizar contador
+                actualizarContadorPersonas(grupoNum);
+            }
+            
+            // Actualizar contador de personas seleccionadas
+            function actualizarContadorPersonas(grupoNum) {
+                const contador = document.getElementById(`contador-grupo-${grupoNum}`);
+                if (contador) {
+                    const count = personasPorGrupo[grupoNum] ? personasPorGrupo[grupoNum].length : 0;
+                    contador.textContent = `${count} seleccionadas`;
+                }
+            }
+            
+            // Actualizar visualización de personas seleccionadas
+            function updateSelectedPersonsView(grupoNum) {
+                const container = document.getElementById(`selected-persons-${grupoNum}`);
+                const persons = personasPorGrupo[grupoNum] || [];
+                
+                if (persons.length === 0) {
+                    container.innerHTML = `
+                        <h4>Personas seleccionadas:</h4>
+                        <div class="no-selection">No se han seleccionado personas aún</div>
+                    `;
+                    return;
+                }
+                
+                let html = `<h4>Personas seleccionadas:</h4>`;
+                persons.forEach(persona => {
+                    html += `<span class="selected-person">${persona.name}</span>`;
+                });
+                
+                container.innerHTML = html;
+            }
+            
+            // Actualizar opciones de personas en todos los grupos
+            function actualizarOpcionesPersonas() {
+                grupos.forEach((grupo, index) => {
+                    const grupoNum = index + 1;
+                    const personasContainer = grupo.querySelector('.personas-container');
+                    if (personasContainer) {
+                        renderPersonasOptions(personasContainer, grupoNum);
+                    }
+                });
+            }
+            
+            // Función para generar actividades
+            function generarActividades(numGrupos) {
+                actividadesContainer.innerHTML = '';
+                actividadesPorGrupo = {};
+                
+                for (let i = 0; i < numGrupos; i++) {
+                    const grupoNum = i + 1;
+                    actividadesPorGrupo[grupoNum] = [];
+                    
+                    const grupoDiv = document.createElement('div');
+                    grupoDiv.className = 'group-container';
+                    grupoDiv.innerHTML = `
+                        <div class="group-header">
+                            <span>Actividades del Grupo ${grupoNum}</span>
+                        </div>
+                        <div class="activities-container" id="actividades-grupo-${grupoNum}">
+                            <div class="activity-container">
+                                <div class="activity-header">Actividad 1</div>
+                                <div class="form-group">
+                                    <label>Seleccione la actividad</label>
+                                    <select class="actividad" name="actividad">
+                                        <option value="">-- Seleccione --</option>
+                                        ${actividades.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="form-group time-inputs">
+                                    <div>
+                                        <label>Hora inicio</label>
+                                        <input type="time" class="hora-inicio" value="07:00" readonly>
+                                    </div>
+                                    <div>
+                                        <label>Hora fin</label>
+                                        <input type="time" class="hora-fin" max="15:00" required>
+                                        <div class="error-message">La hora fin no puede ser posterior a las 15:00</div>
+                                    </div>
+                                </div>
+                                <div class="form-group conditional-field" id="cantidad-container">
+                                    <label>Cantidad realizada</label>
+                                    <input type="number" class="cantidad" min="0">
+                                </div>
+                                <div class="form-group conditional-field" id="metros-container">
+                                    <label>Metros realizados</label>
+                                    <input type="number" class="metros" min="0" step="0.01">
+                                </div>
+                            </div>
+                        </div>
+                        <button class="add-activity-btn" data-group="${grupoNum}" id="add-activity-btn-${grupoNum}">+ Añadir Actividad</button>
+                        <div id="max-time-message-${grupoNum}" class="max-time-reached hidden">
+                            No se pueden agregar más actividades. La jornada laboral ha finalizado (15:00).
+                        </div>
+                    `;
+                    
+                    actividadesContainer.appendChild(grupoDiv);
+                    
+                    // Configurar validación de hora fin
+                    const horaFinInput = grupoDiv.querySelector('.hora-fin');
+                    const errorMessage = grupoDiv.querySelector('.error-message');
+                    
+                    horaFinInput.addEventListener('change', function() {
+                        if (this.value > '15:00') {
+                            this.setCustomValidity('La hora fin no puede ser posterior a las 15:00');
+                            errorMessage.style.display = 'block';
+                        } else {
+                            this.setCustomValidity('');
+                            errorMessage.style.display = 'none';
+                            
+                            // Verificar si se alcanzó el tiempo máximo
+                            if (this.value === '15:00') {
+                                maxTimeReached[grupoNum] = true;
+                                document.getElementById(`add-activity-btn-${grupoNum}`).style.display = 'none';
+                                document.getElementById(`max-time-message-${grupoNum}`).classList.remove('hidden');
+                            }
+                        }
+                    });
+                    
+                    // Ocultar campos condicionales inicialmente
+                    grupoDiv.querySelectorAll('.conditional-field').forEach(field => {
+                        field.style.display = 'none';
+                    });
+                    
+                    // Configurar evento para mostrar/ocultar campos según la actividad seleccionada
+                    const actividadSelect = grupoDiv.querySelector('.actividad');
+                    actividadSelect.addEventListener('change', function() {
+                        toggleConditionalFields(this);
+                    });
+                    
+                    // Configurar evento para añadir actividad
+                    grupoDiv.querySelector('.add-activity-btn').addEventListener('click', function() {
+                        añadirActividad(this.getAttribute('data-group'));
+                    });
+                }
+            }
+            
+            // Función para generar evaluaciones por grupo
+            function generarEvaluaciones(numGrupos) {
+                evaluacionesContainer.innerHTML = '';
+                evaluacionesPorGrupo = {};
+                
+                for (let i = 0; i < numGrupos; i++) {
+                    const grupoNum = i + 1;
+                    evaluacionesPorGrupo[grupoNum] = { desempeno: 4, comentarios: '' };
+                    
+                    const evaluacionDiv = document.createElement('div');
+                    evaluacionDiv.className = 'group-container';
+                    evaluacionDiv.innerHTML = `
+                        <div class="group-header">
+                            <span>Evaluación del Grupo ${grupoNum}</span>
+                        </div>
+                        <div class="selected-persons" id="evaluation-persons-${grupoNum}">
+                            <h4>Personas del grupo:</h4>
+                            <div class="no-selection">No se han seleccionado personas aún</div>
+                        </div>
+                        <div class="performance-slider">
+                            <h4>Evaluación de Desempeño del Grupo ${grupoNum}</h4>
+                            <div class="slider-container">
+                                <input type="range" id="desempeno-grupo-${grupoNum}" name="desempeno-grupo-${grupoNum}" 
+                                       min="1" max="6" value="4" class="slider">
+                            </div>
+                            <div class="slider-labels">
+                                <span>Muy mal</span>
+                                <span>Mal</span>
+                                <span>Regular</span>
+                                <span>Bien</span>
+                                <span>Muy bien</span>
+                                <span>Excelente</span>
+                            </div>
+                            <div class="slider-value" id="valor-desempeno-${grupoNum}">Bien</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="comentarios-grupo-${grupoNum}">Comentarios sobre el grupo</label>
+                            <textarea id="comentarios-grupo-${grupoNum}" name="comentarios-grupo-${grupoNum}" rows="3" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+                        </div>
+                    `;
+                    
+                    evaluacionesContainer.appendChild(evaluacionDiv);
+                    
+                    // Configurar el slider de desempeño
+                    const slider = document.getElementById(`desempeno-grupo-${grupoNum}`);
+                    const sliderValue = document.getElementById(`valor-desempeno-${grupoNum}`);
+                    const desempenoLabels = ['Muy mal', 'Mal', 'Regular', 'Bien', 'Muy bien', 'Excelente'];
+                    
+                    slider.addEventListener('input', function() {
+                        sliderValue.textContent = desempenoLabels[this.value - 1];
+                        evaluacionesPorGrupo[grupoNum].desempeno = parseInt(this.value);
+                    });
+                    
+                    // Configurar evento para comentarios
+                    const comentarios = document.getElementById(`comentarios-grupo-${grupoNum}`);
+                    comentarios.addEventListener('change', function() {
+                        evaluacionesPorGrupo[grupoNum].comentarios = this.value;
+                    });
+                    
+                    // Actualizar visualización de personas en evaluación
+                    updateEvaluationPersonsView(grupoNum);
+                }
+            }
+            
+            // Actualizar visualización de personas en evaluación
+            function updateEvaluationPersonsView(grupoNum) {
+                const container = document.getElementById(`evaluation-persons-${grupoNum}`);
+                const persons = personasPorGrupo[grupoNum] || [];
+                
+                if (persons.length === 0) {
+                    container.innerHTML = `
+                        <h4>Personas del grupo:</h4>
+                        <div class="no-selection">No se han seleccionado personas aún</div>
+                    `;
+                    return;
+                }
+                
+                let html = `<h4>Personas del grupo:</h4>`;
+                persons.forEach(persona => {
+                    html += `<span class="selected-person">${persona.name}</span>`;
+                });
+                
+                container.innerHTML = html;
+            }
+            
+            // Mostrar/ocultar campos según la actividad seleccionada
+            function toggleConditionalFields(selectElement) {
+                const activityValue = selectElement.value;
+                const container = selectElement.closest('.activity-container');
+                const cantidadContainer = container.querySelector('#cantidad-container');
+                const metrosContainer = container.querySelector('#metros-container');
+                
+                // Ocultar ambos campos inicialmente
+                cantidadContainer.style.display = 'none';
+                metrosContainer.style.display = 'none';
+                
+                // Mostrar el campo correspondiente según la actividad
+                if (actividadesCantidad.includes(activityValue)) {
+                    cantidadContainer.style.display = 'block';
+                } else if (actividadesMetros.includes(activityValue)) {
+                    metrosContainer.style.display = 'block';
+                }
+            }
+            
+            // Añadir una nueva actividad a un grupo
+            function añadirActividad(grupoNum) {
+                // Verificar si ya se alcanzó el tiempo máximo
+                if (maxTimeReached[grupoNum]) {
+                    alert('No se pueden agregar más actividades. La jornada laboral ha finalizado (15:00).');
+                    return;
+                }
+                
+                const actividadesContainer = document.querySelector(`#actividades-grupo-${grupoNum}`);
+                const numActividades = actividadesContainer.querySelectorAll('.activity-container').length;
+                const ultimaActividad = actividadesContainer.querySelector('.activity-container:last-child');
+                const horaFinUltima = ultimaActividad ? ultimaActividad.querySelector('.hora-fin').value : '07:00';
+                
+                const nuevaActividad = document.createElement('div');
+                nuevaActividad.className = 'activity-container';
+                nuevaActividad.innerHTML = `
+                    <div class="activity-header">Actividad ${numActividades + 1}</div>
+                    <div class="form-group">
+                        <label>Seleccione la actividad</label>
+                        <select class="actividad" name="actividad">
+                            <option value="">-- Seleccione --</option>
+                            ${actividades.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group time-inputs">
+                        <div>
+                            <label>Hora inicio</label>
+                            <input type="time" class="hora-inicio" value="${horaFinUltima}" readonly>
+                        </div>
+                        <div>
+                            <label>Hora fin</label>
+                            <input type="time" class="hora-fin" max="15:00" required>
+                            <div class="error-message">La hora fin no puede ser posterior a las 15:00</div>
+                        </div>
+                    </div>
+                    <div class="form-group conditional-field" id="cantidad-container">
+                        <label>Cantidad realizada</label>
+                        <input type="number" class="cantidad" min="0">
+                    </div>
+                    <div class="form-group conditional-field" id="metros-container">
+                        <label>Metros realizados</label>
+                        <input type="number" class="metros" min="0" step="0.01">
+                    </div>
+                    <button class="remove-btn">Eliminar Actividad</button>
+                `;
+                
+                actividadesContainer.appendChild(nuevaActividad);
+                
+                // Configurar validación de hora fin
+                const horaFinInput = nuevaActividad.querySelector('.hora-fin');
+                const errorMessage = nuevaActividad.querySelector('.error-message');
+                
+                horaFinInput.addEventListener('change', function() {
+                    if (this.value > '15:00') {
+                        this.setCustomValidity('La hora fin no puede ser posterior a las 15:00');
+                        errorMessage.style.display = 'block';
+                    } else {
+                        this.setCustomValidity('');
+                        errorMessage.style.display = 'none';
+                        
+                        // Verificar si se alcanzó el tiempo máximo
+                        if (this.value === '15:00') {
+                            maxTimeReached[grupoNum] = true;
+                            document.getElementById(`add-activity-btn-${grupoNum}`).style.display = 'none';
+                            document.getElementById(`max-time-message-${grupoNum}`).classList.remove('hidden');
+                        }
+                    }
+                });
+                
+                // Ocultar campos condicionales inicialmente
+                nuevaActividad.querySelectorAll('.conditional-field').forEach(field => {
+                    field.style.display = 'none';
+                });
+                
+                // Configurar evento para mostrar/ocultar campos según la actividad seleccionada
+                const actividadSelect = nuevaActividad.querySelector('.actividad');
+                actividadSelect.addEventListener('change', function() {
+                    toggleConditionalFields(this);
+                });
+                
+                // Configurar evento para eliminar actividad
+                nuevaActividad.querySelector('.remove-btn').addEventListener('click', function() {
+                    // Si esta actividad tenía las 15:00, permitir agregar más actividades
+                    if (horaFinInput.value === '15:00') {
+                        maxTimeReached[grupoNum] = false;
+                        document.getElementById(`add-activity-btn-${grupoNum}`).style.display = 'block';
+                        document.getElementById(`max-time-message-${grupoNum}`).classList.add('hidden');
+                    }
+                    
+                    actividadesContainer.removeChild(nuevaActividad);
+                    renumerarActividades(actividadesContainer);
+                });
+            }
+            
+            // Renumerar actividades después de eliminar una
+            function renumerarActividades(container) {
+                const actividades = container.querySelectorAll('.activity-container');
+                actividades.forEach((act, index) => {
+                    act.querySelector('.activity-header').textContent = `Actividad ${index + 1}`;
+                });
+            }
+            
+            // Función para navegar entre secciones
+            window.showSection = function(sectionNumber) {
+                // Ocultar todas las secciones
+                document.querySelectorAll('.form-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Mostrar la sección solicitada
+                document.getElementById(`section-${sectionNumber}`).classList.add('active');
+                
+                // Si vamos a la sección 2, generar los grupos si no se han generado
+                if (sectionNumber === 2) {
+                    const numGrupos = parseInt(document.getElementById('num_grupos').value);
+                    if (numGrupos > 0 && grupos.length === 0) {
+                        generarGrupos(numGrupos);
+                    }
+                }
+                
+                // Si vamos a la sección 4, actualizar las evaluaciones
+                if (sectionNumber === 4) {
+                    const numGrupos = parseInt(document.getElementById('num_grupos').value);
+                    for (let i = 1; i <= numGrupos; i++) {
+                        updateEvaluationPersonsView(i);
+                    }
+                }
+            };
+            
+            // Función para recopilar todos los datos del formulario
+            function recopilarDatos() {
+                const fecha = document.getElementById('fecha').value;
+                const supervisor = document.getElementById('supervisor').value;
+                const numGrupos = parseInt(document.getElementById('num_grupos').value);
+                
+                // Recopilar actividades por grupo
+                const actividadesData = {};
+                for (let i = 1; i <= numGrupos; i++) {
+                    actividadesData[i] = [];
+                    
+                    const actividadesGrupo = document.querySelectorAll(`#actividades-grupo-${i} .activity-container`);
+                    actividadesGrupo.forEach(actividad => {
+                        const actividadSelect = actividad.querySelector('.actividad');
+                        const horaInicio = actividad.querySelector('.hora-inicio').value;
+                        const horaFin = actividad.querySelector('.hora-fin').value;
+                        const cantidad = actividad.querySelector('.cantidad') ? actividad.querySelector('.cantidad').value : null;
+                        const metros = actividad.querySelector('.metros') ? actividad.querySelector('.metros').value : null;
+                        
+                        // Calcular duración en minutos
+                        const inicio = new Date(`2000-01-01T${horaInicio}`);
+                        const fin = new Date(`2000-01-01T${horaFin}`);
+                        const duracionMin = Math.round((fin - inicio) / 60000);
+                        
+                        actividadesData[i].push({
+                            actividad_id: actividadSelect.value,
+                            actividad: actividadSelect.options[actividadSelect.selectedIndex].text,
+                            hora_inicio: horaInicio,
+                            hora_fin: horaFin,
+                            duracion_min: duracionMin,
+                            cantidad: cantidad,
+                            metros: metros
+                        });
+                    });
+                }
+                
+                return {
+                    fecha: fecha,
+                    supervisor: supervisor,
+                    num_grupos: numGrupos,
+                    personas_por_grupo: personasPorGrupo,
+                    actividades_por_grupo: actividadesData,
+                    evaluaciones_por_grupo: evaluacionesPorGrupo
+                };
+            }
+            
+            // Función para enviar los datos a ArcGIS Online
+            async function enviarDatosArcGIS(datos) {
+                showStatus('Enviando datos a ArcGIS Online...', 'loading');
+                
+                try {
+                    // Obtener el token de ArcGIS (en una implementación real, esto debería manejarse de forma segura)
+                    // Para este ejemplo, asumimos que el servicio es público o tenemos un token pregenerado
+                    
+                    // Preparar los features para enviar
+                    const features = [];
+                    
+                    // Para cada grupo, crear un feature por actividad
+                    for (let grupoNum = 1; grupoNum <= datos.num_grupos; grupoNum++) {
+                        const personasGrupo = datos.personas_por_grupo[grupoNum] || [];
+                        const personasNombres = personasGrupo.map(p => p.name).join(', ');
+                        
+                        datos.actividades_por_grupo[grupoNum].forEach(actividad => {
+                            const evaluacion = datos.evaluaciones_por_grupo[grupoNum] || { desempeno: 4, comentarios: '' };
+                            
+                            const feature = {
+                                attributes: {
+                                    Fecha: new Date(datos.fecha).getTime(),
+                                    Supervisor: datos.supervisor,
+                                    Grupos: datos.num_grupos,
+                                    Personas_grupo: personasNombres,
+                                    Actividad_ID: actividad.actividad_id,
+                                    Actividad: actividad.actividad,
+                                    Hora_inicio: actividad.hora_inicio,
+                                    Hora_fin: actividad.hora_fin,
+                                    duracion_min: actividad.duracion_min,
+                                    Cantidad: actividad.cantidad || null,
+                                    metros: actividad.metros || null,
+                                    Desempeno: evaluacion.desempeno,
+                                    Comentarios: evaluacion.comentarios
+                                }
+                            };
+                            
+                            features.push(feature);
+                        });
+                    }
+                    
+                    // Enviar los datos al Feature Service
+                    const response = await fetch(`${featureServiceUrl}/addFeatures`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: new URLSearchParams({
+                            f: 'json',
+                            features: JSON.stringify(features)
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.addResults && result.addResults.length > 0) {
+                        const success = result.addResults.every(r => r.success);
+                        
+                        if (success) {
+                            showStatus('Datos enviados correctamente a ArcGIS Online.', 'success');
+                            return true;
+                        } else {
+                            showStatus('Error al enviar algunos datos. Por favor, revise la conexión.', 'error');
+                            console.error('Error details:', result.addResults);
+                            return false;
+                        }
+                    } else {
+                        showStatus('Error inesperado al enviar los datos.', 'error');
+                        return false;
+                    }
+                } catch (error) {
+                    showStatus('Error de conexión: ' + error.message, 'error');
+                    console.error('Error details:', error);
+                    return false;
+                }
+            }
+            
+            // Función para mostrar mensajes de estado
+            function showStatus(message, type) {
+                statusMessage.textContent = message;
+                statusMessage.className = 'status-message';
+                
+                if (type === 'success') {
+                    statusMessage.classList.add('status-success');
+                } else if (type === 'error') {
+                    statusMessage.classList.add('status-error');
+                } else if (type === 'loading') {
+                    statusMessage.classList.add('status-loading');
+                }
+                
+                statusMessage.classList.remove('hidden');
+                
+                // Ocultar el mensaje después de 5 segundos (excepto para mensajes de carga)
+                if (type !== 'loading') {
+                    setTimeout(() => {
+                        statusMessage.classList.add('hidden');
+                    }, 5000);
+                }
+            }
+            
+            // Función para enviar el formulario
+            window.submitForm = async function() {
+                const datos = recopilarDatos();
+                const exito = await enviarDatosArcGIS(datos);
+                
+                if (exito) {
+                    // Limpiar el formulario después de un envío exitoso
+                    setTimeout(() => {
+                        document.getElementById('fecha').value = `${yyyy}-${mm}-${dd}`;
+                        document.getElementById('supervisor').value = '';
+                        document.getElementById('num_grupos').value = '1';
+                        
+                        gruposContainer.innerHTML = '';
+                        actividadesContainer.innerHTML = '';
+                        evaluacionesContainer.innerHTML = '';
+                        
+                        personasSeleccionadas.clear();
+                        grupos = [];
+                        
+                        showSection(1);
+                    }, 3000);
+                }
+            };
+            
+            // Inicializar con un grupo por defecto
+            generarGrupos(1);
+        });
+    </script>
+</body>
+</html>
